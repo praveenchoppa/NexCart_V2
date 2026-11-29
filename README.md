@@ -1,60 +1,294 @@
 # NexCart V2
 
-NexCart V2 is a full-stack student marketplace for buying and selling campus essentials. Buyers can browse listings, place orders, and message sellers. Sellers can manage listings and photos. Administrators can manage categories and order fulfilment.
+**A Full-Stack Student Marketplace | React · Spring Boot · PostgreSQL**
 
-The project runs locally and has not been publicly deployed.
+NexCart V2 is a full-stack marketplace designed for students to buy and sell campus essentials. It connects buyers and sellers through product listings, order management, and real-time messaging.
+
+The project focuses not only on functionality but also on backend engineering concepts such as transaction management, inventory concurrency, authentication, authorization, and data consistency.
+
+---
+
+<!-- Replace the placeholders below with your actual screenshot paths. -->
+
+### Marketplace
+
+<img width="2866" height="1482" alt="Screenshot 2026-11-29 183118" src="https://github.com/user-attachments/assets/88dd7cb1-6343-4dbc-a96c-dbca200a35e4" />
+
+
+### Product Details
+
+<img width="2852" height="1526" alt="Screenshot 2026-11-29 183248" src="https://github.com/user-attachments/assets/984b9b18-ee5c-432d-a319-fb01fa82f076" />
+
+
+### Authentication
+
+<img width="2844" height="1532" alt="Screenshot 2026-11-29 183049" src="https://github.com/user-attachments/assets/1d7f3f04-8be5-4eea-9a90-7f10a09cbe79" />
+
+### Buyer Orders
+
+<img width="2842" height="1530" alt="Screenshot 2026-11-29 183140" src="https://github.com/user-attachments/assets/644430b1-32a7-4877-8465-0d08b4f32312" />
+
+
+### Product Management
+
+<img width="2844" height="1530" alt="Screenshot 2026-11-29 183203" src="https://github.com/user-attachments/assets/a9eee1dd-0343-492d-a33e-58030ad3bb6d" />
+
+
+### Real-Time Messaging
+
+<img width="2848" height="1528" alt="Screenshot 2026-11-29 183316" src="https://github.com/user-attachments/assets/6815efa1-46c6-46aa-b0c1-a1d3bda6b65c" />
+
+
+---
 
 ## Features
 
-- JWT registration and sign-in, persistent frontend sessions, and role- and ownership-based access.
-- Product search, category and price filters, sorting, pagination, and product details.
-- Seller listings with version-aware updates and Cloudinary photo upload, retrieval, and deletion. Saved photos appear in the editor and on product detail pages.
-- Cart quantity management, server-calculated totals, atomic checkout, and buyer and seller order views.
-- Admin category management, catalog maintenance, and order status transitions, including stock restoration on cancellation.
-- Persisted one-to-one chats with REST history, authenticated STOMP subscriptions, and live message delivery.
-- Transactional inventory updates with buyer, product, and order row locks. Product versions prevent a stale seller edit from overwriting an inventory change.
+### Authentication and Authorization
+- JWT-based registration and authentication.
+- Persistent frontend sessions.
+- Role-based access control for USER and ADMIN.
+- Resource ownership validation.
 
-## Stack and structure
+### Product Marketplace
+- Browse and search product listings.
+- Category and price filtering.
+- Sorting and pagination.
+- Detailed product views.
+- Cloudinary image upload, retrieval, and deletion.
 
-| Area | Stack |
+### Shopping Cart and Orders
+- Add, update, and remove cart items.
+- Automatic merging of duplicate cart entries.
+- Server-calculated order totals.
+- Transactional checkout.
+- Buyer order history and details.
+- Seller order management and pagination.
+- Order status transition validation.
+
+### Seller Management
+- Create, update, and delete product listings.
+- Version-aware product updates.
+- Product image management.
+- View and manage incoming orders.
+
+### Admin Management
+- Category management.
+- Product maintenance.
+- Order management.
+- Validated order status transitions.
+
+### Real-Time Messaging
+- Buyer-seller conversations.
+- REST-based message history.
+- WebSocket communication using STOMP.
+- JWT-authenticated WebSocket connections.
+- Conversation authorization.
+- Message persistence and live delivery.
+
+---
+
+## Backend Engineering Highlights
+
+NexCart V2 implements several important backend engineering concepts.
+
+### Transaction Management
+- Transactional checkout operations.
+- Atomic inventory updates.
+- Stock restoration during order cancellation.
+- Rollback when validation or inventory operations fail.
+
+### Concurrency Control
+- Pessimistic locking for critical inventory operations.
+- Deterministic product lock ordering during multi-product operations.
+- Optimistic locking using JPA `@Version` for product updates.
+- Buyer and order-level locking where required.
+
+### Data Integrity
+- Database-level unique constraint for cart-product combinations.
+- Duplicate cart-item consolidation through a manual migration.
+- Inventory validation before checkout and cancellation.
+- DTO validation and centralized exception handling.
+
+### Testing
+- Unit and integration testing.
+- PostgreSQL-backed concurrency tests.
+- API contract and frontend route tests.
+- Regression tests for important business workflows.
+
+---
+
+## Technology Stack
+
+| Area | Technologies |
 |---|---|
-| Frontend | JavaScript, React 19, Vite 6, React Router, STOMP.js, Lucide React |
-| Backend | Java 21, Spring Boot 4.0.7, Spring MVC, Spring Security, Spring Data JPA, Hibernate, JJWT, Spring WebSocket/STOMP |
-| Persistence and media | PostgreSQL and Cloudinary |
-| Build and tests | Maven, JUnit, Mockito, MockMvc, H2, PostgreSQL integration tests, Node.js test runner |
+| Frontend | JavaScript, React 19, Vite 6 |
+| Routing | React Router |
+| UI | Lucide React, CSS |
+| Real-Time Communication | STOMP.js, WebSocket |
+| Backend | Java 21, Spring Boot 4 |
+| Security | Spring Security, JWT |
+| Persistence | Spring Data JPA, Hibernate |
+| Database | PostgreSQL |
+| Image Storage | Cloudinary |
+| Backend Testing | JUnit, Mockito, MockMvc, H2, PostgreSQL |
+| Frontend Testing | Node.js Test Runner |
+| Build Tools | Maven, npm |
 
-The repository has two applications. [Backend](backend/) packages controllers, services, repositories, entities, and DTOs by feature. [Frontend](frontend/) separates feature screens from the shared HTTP client, authentication session, and STOMP connection. The Vite development server proxies REST requests under `/api` and WebSocket upgrades at `/ws` to Spring Boot.
+---
 
-## Local setup
+## Architecture
 
-Use Git, JDK 21, Node.js 22 with npm, and PostgreSQL. The commands below use PowerShell from the repository root unless indicated otherwise.
+NexCart follows a feature-oriented layered architecture.
 
-### Configure and run the backend
+### Backend
 
-1. Create a local PostgreSQL database. The checked-in datasource targets `localhost:5432/nexcart` with the `postgres` role. Set runtime configuration if your local setup differs.
-2. Supply the following variables in the backend process environment. Keep secret values out of Git and out of frontend environment files.
+Each major feature is organized into separate layers:
 
-   | Variable | Purpose |
-   |---|---|
-   | `DB_PASSWORD` | Password for the configured PostgreSQL role |
-   | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` | Optional overrides for the default datasource |
-   | `JWT_SECRET` | Backend signing key. Use a strong random value of at least 32 bytes. |
-   | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Configure the Cloudinary client and image writes |
-   | `NEXCART_WEBSOCKET_ALLOWED_ORIGIN` | Optional exact WebSocket origin. The default is `http://127.0.0.1:5500`. |
+- **Controller:** Handles HTTP requests and responses.
+- **Service:** Contains business logic and transaction boundaries.
+- **Repository:** Handles database operations.
+- **Entity:** Represents persistent database models.
+- **DTO:** Defines request and response structures.
 
-3. On an existing development database, follow the [inventory migration guide](backend/inventory-concurrency.md) before starting the updated backend. On an empty local database, let the backend create the base schema on first startup, then apply the manual migration before using the application. The migration backfills product versions and enforces cart-line uniqueness.
-4. Start Spring Boot, normally at `http://127.0.0.1:8080`.
+Major backend features include:
 
-   ```powershell
-   cd backend
-   .\mvnw.cmd spring-boot:run
-   ```
+`auth` · `user` · `product` · `category` · `cart` · `order` · `messaging`
 
-   On macOS or Linux, use `./mvnw spring-boot:run`. If the wrapper is unavailable, use an installed Maven with `mvn spring-boot:run`.
+Shared components include security, configuration, exception handling, and WebSocket configuration.
 
-### Run the frontend
+### Frontend
 
-In a separate terminal:
+The React application follows a feature-oriented structure with:
+
+- Feature-specific screens.
+- Centralized API communication.
+- Authentication and session management.
+- Shared UI components.
+- Real-time messaging integration.
+
+### High-Level System Architecture
+
+```text
+                 BUYERS / SELLERS / ADMIN
+                           |
+                           v
+                  REACT + VITE FRONTEND
+                           |
+                    HTTP / WebSocket
+                           |
+                           v
+                 SPRING BOOT BACKEND
+                           |
+           +---------------+---------------+
+           |               |               |
+           v               v               v
+      Controllers      Services       Security
+                           |
+                           v
+                      Repositories
+                           |
+                           v
+                       PostgreSQL
+
+                  Spring Boot Backend
+                           |
+                           v
+                       Cloudinary
+                    Product Images
+```
+
+---
+
+## Local Setup
+
+### Prerequisites
+
+Install the following:
+
+- Git
+- Java JDK 21
+- Node.js 22 and npm
+- PostgreSQL
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/praveenchoppa/NexCart_V2.git
+cd NexCart_V2
+```
+
+### 2. Configure PostgreSQL
+
+Create a PostgreSQL database named:
+
+```sql
+CREATE DATABASE nexcart;
+```
+
+The default local datasource targets:
+
+```text
+localhost:5432/nexcart
+```
+
+Configure the database credentials through environment variables.
+
+### 3. Configure Backend Environment Variables
+
+The backend requires the following environment variables:
+
+| Variable | Purpose |
+|---|---|
+| `DB_PASSWORD` | PostgreSQL password |
+| `SPRING_DATASOURCE_URL` | Optional database URL override |
+| `SPRING_DATASOURCE_USERNAME` | Optional database username override |
+| `JWT_SECRET` | JWT signing secret (use a strong key of at least 32 bytes) |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+| `NEXCART_WEBSOCKET_ALLOWED_ORIGIN` | Optional allowed WebSocket browser origin |
+
+Never commit actual credentials or secret values to GitHub.
+
+### 4. Apply the Inventory Migration
+
+For an existing database, follow:
+
+[Inventory Concurrency Migration Guide](backend/inventory-concurrency.md)
+
+For a new database:
+
+1. Start the backend once to create the base schema.
+2. Stop the backend.
+3. Apply the manual inventory migration.
+4. Start the backend again.
+
+The migration adds product versioning and enforces cart-line uniqueness.
+
+### 5. Run the Backend
+
+Open a terminal:
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+Backend default address:
+
+```text
+http://127.0.0.1:8080
+```
+
+On macOS/Linux:
+
+```bash
+./mvnw spring-boot:run
+```
+
+### 6. Run the Frontend
+
+Open another terminal:
 
 ```powershell
 cd frontend
@@ -63,32 +297,107 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-Open **http://127.0.0.1:5500**. Use this exact host and port with the default WebSocket allowlist. If the backend runs elsewhere, set `NEXCART_BACKEND_URL` in `frontend/.env`. See the [frontend guide](frontend/README.md) for proxy and static build details.
+Open:
 
-Register and sign in to browse the catalog. Registration creates a regular user. Admin screens require a separately provisioned `ADMIN` account. A new database starts without marketplace listings. Create a category with an admin account before creating a listing.
+[http://127.0.0.1:5500](http://127.0.0.1:5500)
 
-## Tests and build
+If your backend runs at a different address, configure `NEXCART_BACKEND_URL` in `frontend/.env`.
 
-Run backend tests from `backend/`:
+The Vite development server proxies REST requests under `/api` and WebSocket connections under `/ws`.
+
+### 7. Initial Application Setup
+
+- Register a regular user account to explore the marketplace.
+- An ADMIN account must be provisioned separately.
+- Create a category through the admin interface before creating product listings.
+- Configure Cloudinary credentials to use product image uploads.
+
+---
+
+## Testing
+
+### Backend Tests
+
+Run from the `backend` directory:
 
 ```powershell
 .\mvnw.cmd test
 ```
 
-The default backend suite uses H2 and mocks. PostgreSQL tests are enabled when `NEXCART_TEST_POSTGRES_URL` points to a disposable PostgreSQL database and `NEXCART_TEST_POSTGRES_USER` is set. Set `NEXCART_TEST_POSTGRES_PASSWORD` when required. The suite creates and drops a dedicated test schema. Use the [PostgreSQL test instructions](backend/inventory-concurrency.md#postgresql-tests) and keep the development database separate.
+The standard suite uses H2 and mocked dependencies.
 
-Run frontend checks from `frontend/`:
+PostgreSQL integration tests can be enabled using:
 
-```powershell
+| Variable | Purpose |
+|---|---|
+| `NEXCART_TEST_POSTGRES_URL` | Disposable PostgreSQL test database URL |
+| `NEXCART_TEST_POSTGRES_USER` | PostgreSQL test username |
+| `NEXCART_TEST_POSTGRES_PASSWORD` | PostgreSQL test password, if required |
+
+These tests create and drop a dedicated test schema. Always use a disposable test database, separate from your development database.
+
+Refer to the [PostgreSQL testing guide](backend/inventory-concurrency.md#postgresql-tests).
+
+### Frontend Tests and Build
+
+Run from the `frontend` directory:
+
+```bash
 npm ci
 npm test
 npm run build
 ```
 
-Frontend tests cover API contracts and route rendering. The production build writes `frontend/dist/`.
+The production build is generated inside:
 
-For manual chat verification, use two signed-in participants in a conversation. The browser connects to `/ws` with bearer authentication in the STOMP `CONNECT` frame, publishes to `/app/chat.send`, and subscribes to `/topic/conversations/{conversationId}`. The [standalone WebSocket tester](backend/websocket-test/index.html) is also available.
+```text
+frontend/dist/
+```
+
+---
+
+## Real-Time Messaging
+
+The application uses WebSocket communication with STOMP.
+
+- WebSocket endpoint: `/ws`
+- Application destination: `/app/chat.send`
+- Conversation subscription: `/topic/conversations/{conversationId}`
+
+The STOMP connection uses bearer authentication, and conversation access is authorized before messages are delivered.
+
+A standalone WebSocket tester is also available:
+
+[WebSocket Tester](backend/websocket-test/index.html)
+
+---
+
+## Project Goals
+
+NexCart V2 was built as a practical engineering project to explore:
+
+- Full-stack application development.
+- Feature-oriented backend architecture.
+- REST API design.
+- Authentication and authorization.
+- Relational database modeling.
+- Transaction management.
+- Concurrency and consistency.
+- Real-time communication.
+- Automated testing.
+
+The goal was to build an application that demonstrates not only frontend and backend functionality but also the engineering decisions behind reliable business workflows.
+
+---
 
 ## Author
 
-Praveen Choppa ([@praveenchoppa](https://github.com/praveenchoppa))
+**Praveen Choppa**
+
+GitHub: [@praveenchoppa](https://github.com/praveenchoppa)
+
+Project Repository: [NexCart V2](https://github.com/praveenchoppa/NexCart_V2)
+
+---
+
+*Built with Java, Spring Boot, React, and a focus on understanding real-world backend engineering.*
