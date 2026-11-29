@@ -77,6 +77,8 @@ class ProductServiceTest {
         );
 
         ownedProduct = product(100L, seller);
+        ownedProduct.setVersion(0L);
+        request.setVersion(0L);
     }
 
     @Test
@@ -124,42 +126,42 @@ class ProductServiceTest {
     @Test
     void updateProduct_ownProduct_succeeds() {
         when(userRepository.findByEmail("seller@test.com")).thenReturn(Optional.of(seller));
-        when(productRepository.findById(100L)).thenReturn(Optional.of(ownedProduct));
+        when(productRepository.findLockedById(100L)).thenReturn(Optional.of(ownedProduct));
         when(categoryRepository.findById(10L)).thenReturn(Optional.of(category));
-        when(productRepository.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(productRepository.saveAndFlush(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         ProductResponseDTO response =
                 productService.updateProduct("seller@test.com", 100L, request);
 
         assertThat(response.getSellerId()).isEqualTo(1L);
         assertThat(response.getName()).isEqualTo("Calculus Textbook");
-        verify(productRepository).save(ownedProduct);
+        verify(productRepository).saveAndFlush(ownedProduct);
     }
 
     @Test
     void updateProduct_otherUsersProduct_throwsAccessDenied() {
         when(userRepository.findByEmail("other@test.com")).thenReturn(Optional.of(otherUser));
-        when(productRepository.findById(100L)).thenReturn(Optional.of(ownedProduct));
+        when(productRepository.findLockedById(100L)).thenReturn(Optional.of(ownedProduct));
 
         assertThatThrownBy(() ->
                 productService.updateProduct("other@test.com", 100L, request))
                 .isInstanceOf(AccessDeniedException.class);
 
-        verify(productRepository, never()).save(any());
+        verify(productRepository, never()).saveAndFlush(any());
     }
 
     @Test
     void updateProduct_adminCanUpdateAnyProduct() {
         when(userRepository.findByEmail("admin@test.com")).thenReturn(Optional.of(admin));
-        when(productRepository.findById(100L)).thenReturn(Optional.of(ownedProduct));
+        when(productRepository.findLockedById(100L)).thenReturn(Optional.of(ownedProduct));
         when(categoryRepository.findById(10L)).thenReturn(Optional.of(category));
-        when(productRepository.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(productRepository.saveAndFlush(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         ProductResponseDTO response =
                 productService.updateProduct("admin@test.com", 100L, request);
 
         assertThat(response.getSellerId()).isEqualTo(1L);
-        verify(productRepository).save(ownedProduct);
+        verify(productRepository).saveAndFlush(ownedProduct);
     }
 
     @Test

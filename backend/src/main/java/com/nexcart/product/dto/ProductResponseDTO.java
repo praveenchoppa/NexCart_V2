@@ -32,4 +32,6 @@ public class ProductResponseDTO {
     private Long sellerId;
 
     private String sellerName;
+
+    private Long version;
 }

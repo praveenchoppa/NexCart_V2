@@ -8,13 +8,16 @@ import com.nexcart.cart.entity.Cart;
 import com.nexcart.cart.entity.CartItem;
 import com.nexcart.cart.repository.CartItemRepository;
 import com.nexcart.cart.repository.CartRepository;
+import com.nexcart.exception.BadRequestException;
 import com.nexcart.exception.ResourceNotFoundException;
 import com.nexcart.product.entity.Product;
+import com.nexcart.product.enums.ProductStatus;
 import com.nexcart.product.repository.ProductRepository;
 import com.nexcart.user.entity.User;
 import com.nexcart.user.repository.UserRepository;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -39,9 +42,10 @@ public class CartService {
         this.userRepository = userRepository;
     }
 
+    @Transactional
     public void addToCart(String email, AddToCartRequestDTO request) {
 
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.findLockedByEmail(email)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User not found!"));
 
@@ -50,6 +54,10 @@ public class CartService {
         Product product = productRepository.findById(request.getProductId())
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Product not found!"));
+
+        if (product.getStatus() != ProductStatus.ACTIVE) {
+            throw new BadRequestException("Only active products can be added to the cart!");
+        }
 
         Cart cart = cartRepository.findByUserId(userId)
                 .orElseGet(() -> {
@@ -64,9 +72,11 @@ public class CartService {
 
         if (cartItem != null) {
 
-            cartItem.setQuantity(
-                    cartItem.getQuantity() + request.getQuantity()
-            );
+            long quantity = (long) cartItem.getQuantity() + request.getQuantity();
+            if (quantity > Integer.MAX_VALUE) {
+                throw new BadRequestException("Cart item quantity is too large!");
+            }
+            cartItem.setQuantity((int) quantity);
 
         } else {
 
@@ -79,6 +89,7 @@ public class CartService {
         cartItemRepository.save(cartItem);
     }
 
+    @Transactional(readOnly = true)
     public CartResponseDTO getCart(String email) {
 
         User user = userRepository.findByEmail(email)
@@ -123,12 +134,13 @@ public class CartService {
         );
     }
 
+    @Transactional
     public void updateCartItem(
             String email,
             Long itemId,
             UpdateCartItemRequestDTO request) {
 
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.findLockedByEmail(email)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User not found!"));
 
@@ -152,9 +164,10 @@ public class CartService {
         cartItemRepository.save(cartItem);
     }
 
+    @Transactional
     public void removeFromCart(String email, Long itemId) {
 
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.findLockedByEmail(email)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User not found!"));
 

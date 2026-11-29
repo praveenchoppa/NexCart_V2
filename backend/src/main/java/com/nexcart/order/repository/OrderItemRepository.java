@@ -1,15 +1,11 @@
 package com.nexcart.order.repository;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.nexcart.order.entity.OrderItem;
 
 public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
 
-    Page<OrderItem> findByProductSellerId(
-            Long sellerId,
-            Pageable pageable
-    );
+    List<OrderItem> findByOrderIdInAndProductSellerIdOrderByIdAsc(List<Long> orderIds, Long sellerId);
 }

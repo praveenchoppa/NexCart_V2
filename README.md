@@ -1,308 +1,94 @@
-# NexCart 
+# NexCart V2
 
-**NexCart** is an evolving e-commerce backend built with Java and Spring Boot, designed to explore secure API development, transactional data consistency, concurrency control, and real-time communication.
+NexCart V2 is a full-stack student marketplace for buying and selling campus essentials. Buyers can browse listings, place orders, and message sellers. Sellers can manage listings and photos. Administrators can manage categories and order fulfilment.
 
-The project follows a feature-oriented, layered architecture and focuses on the engineering challenges behind reliable backend systems.
+The project runs locally and has not been publicly deployed.
 
-##  Features
+## Features
 
-### Authentication and Security
-- JWT-based authentication.
-- Spring Security integration.
-- Role-based access control.
-- Protected REST endpoints.
-- JWT authentication for WebSocket/STOMP connections.
-- Conversation participant authorization for messaging subscriptions.
+- JWT registration and sign-in, persistent frontend sessions, and role- and ownership-based access.
+- Product search, category and price filters, sorting, pagination, and product details.
+- Seller listings with version-aware updates and Cloudinary photo upload, retrieval, and deletion. Saved photos appear in the editor and on product detail pages.
+- Cart quantity management, server-calculated totals, atomic checkout, and buyer and seller order views.
+- Admin category management, catalog maintenance, and order status transitions, including stock restoration on cancellation.
+- Persisted one-to-one chats with REST history, authenticated STOMP subscriptions, and live message delivery.
+- Transactional inventory updates with buyer, product, and order row locks. Product versions prevent a stale seller edit from overwriting an inventory change.
 
-###  Product Management
-- REST APIs for product-related operations.
-- Layered architecture separating controllers, services, repositories, and entities.
-- Database persistence using JPA/Hibernate.
+## Stack and structure
 
-### 🛒 Cart and Checkout
-- Cart operations and order creation.
-- Order items associated with their corresponding products.
-- Inventory validation during checkout.
-- Stock decrement during successful order processing.
-- Cart clearing after successful checkout.
-
-###  Transaction Management and Concurrency Control
-- **Database transactions:** Use `@Transactional` to manage related checkout operations as a transactional unit.
-- **Pessimistic locking:** Use `@Lock(LockModeType.PESSIMISTIC_WRITE)` to acquire a database lock when retrieving products for protected stock updates.
-- **Inventory consistency:** Validate available stock while holding the lock before decrementing inventory.
-- **Race-condition handling:** Prevent concurrent checkout requests from both purchasing the same remaining stock.
-- **Rollback support:** Allow failed transactional operations to roll back database changes according to transaction configuration and rollback rules.
-
-###  Real-Time Messaging
-- Real-time messaging using WebSocket and STOMP.
-- WebSocket endpoint at `/ws`.
-- Authenticated STOMP connections using JWT.
-- Application message destination: `/app/chat.send`.
-- Conversation-specific subscriptions using `/topic/conversations/{conversationId}`.
-- Server-side authorization for conversation participants.
-- Message persistence before broadcasting to subscribers.
-- Request validation for non-empty message content, with a maximum length of 2,000 characters.
-
-###  Automated Testing
-- Unit and application-context tests using JUnit and Mockito.
-- Controller and service tests.
-- WebSocket message-handler tests.
-- JWT authentication and STOMP authorization tests.
-- A browser-based WebSocket tester for manual verification.
-
-The latest recorded clean test run completed with **49 tests, 0 failures, 0 errors, and 0 skipped tests**.
-
-##  Tech Stack
-
-| Technology | Purpose |
+| Area | Stack |
 |---|---|
-| Java 21 | Target Java version |
-| Spring Boot 4.0.7 | Backend application framework |
-| Spring Security | Authentication and access control |
-| Spring Data JPA | Data access and persistence |
-| Hibernate | ORM and database interaction |
-| PostgreSQL | Development database |
-| Maven | Build and dependency management |
-| JWT | Authentication tokens |
-| WebSocket | Full-duplex communication |
-| STOMP | Messaging protocol over WebSocket |
-| JUnit | Automated testing |
-| Mockito | Mocking and unit testing |
-| H2 | In-memory database for tests |
+| Frontend | JavaScript, React 19, Vite 6, React Router, STOMP.js, Lucide React |
+| Backend | Java 21, Spring Boot 4.0.7, Spring MVC, Spring Security, Spring Data JPA, Hibernate, JJWT, Spring WebSocket/STOMP |
+| Persistence and media | PostgreSQL and Cloudinary |
+| Build and tests | Maven, JUnit, Mockito, MockMvc, H2, PostgreSQL integration tests, Node.js test runner |
 
-##  Architecture
+The repository has two applications. [Backend](backend/) packages controllers, services, repositories, entities, and DTOs by feature. [Frontend](frontend/) separates feature screens from the shared HTTP client, authentication session, and STOMP connection. The Vite development server proxies REST requests under `/api` and WebSocket upgrades at `/ws` to Spring Boot.
 
-NexCart follows a feature-oriented, layered backend architecture. Each feature separates responsibilities to keep business logic, API handling, and data access organized.
+## Local setup
 
-```text
-backend/
-└── src/
-    ├── main/
-    │   ├── java/
-    │   │   └── ...
-    │   └── resources/
-    └── test/
-        └── java/
-```
+Use Git, JDK 21, Node.js 22 with npm, and PostgreSQL. The commands below use PowerShell from the repository root unless indicated otherwise.
 
-Typical responsibilities within a feature:
+### Configure and run the backend
 
-- **Controller:** Receives requests and returns responses.
-- **Service:** Implements business logic and coordinates operations.
-- **Repository:** Performs database access.
-- **Entity:** Represents persisted domain data.
-- **DTO:** Defines the request and response data structures.
+1. Create a local PostgreSQL database. The checked-in datasource targets `localhost:5432/nexcart` with the `postgres` role. Set runtime configuration if your local setup differs.
+2. Supply the following variables in the backend process environment. Keep secret values out of Git and out of frontend environment files.
 
-This structure makes features easier to maintain, test, and extend independently.
+   | Variable | Purpose |
+   |---|---|
+   | `DB_PASSWORD` | Password for the configured PostgreSQL role |
+   | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` | Optional overrides for the default datasource |
+   | `JWT_SECRET` | Backend signing key. Use a strong random value of at least 32 bytes. |
+   | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Configure the Cloudinary client and image writes |
+   | `NEXCART_WEBSOCKET_ALLOWED_ORIGIN` | Optional exact WebSocket origin. The default is `http://127.0.0.1:5500`. |
 
-## How Transactional Checkout Works
+3. On an existing development database, follow the [inventory migration guide](backend/inventory-concurrency.md) before starting the updated backend. On an empty local database, let the backend create the base schema on first startup, then apply the manual migration before using the application. The migration backfills product versions and enforces cart-line uniqueness.
+4. Start Spring Boot, normally at `http://127.0.0.1:8080`.
 
-One important engineering challenge in an e-commerce application is preventing overselling when multiple customers attempt to purchase the same limited inventory.
+   ```powershell
+   cd backend
+   .\mvnw.cmd spring-boot:run
+   ```
 
-Consider a product with only one unit remaining. Two checkout requests arrive at nearly the same time.
+   On macOS or Linux, use `./mvnw spring-boot:run`. If the wrapper is unavailable, use an installed Maven with `mvn spring-boot:run`.
 
-Without appropriate concurrency control, both requests could read the same stock value before either updates it.
+### Run the frontend
 
-NexCart uses a transactional checkout flow with pessimistic locking to protect the inventory update.
-
-```text
-Checkout Request
-       |
-       v
-Begin Transaction
-       |
-       v
-Retrieve Product with Pessimistic Write Lock
-       |
-       v
-Validate Available Stock
-       |
-       +---- Insufficient Stock ----> Reject Checkout
-       |
-       v
-Create Order and Order Items
-       |
-       v
-Decrement Inventory
-       |
-       v
-Complete Remaining Checkout Operations
-       |
-       v
-Commit Transaction
-```
-
-The lock coordinates competing transactions that attempt to modify the same locked product row. A competing checkout must wait for the lock to be released before proceeding, subject to database and transaction configuration.
-
-### Why Pessimistic Locking?
-
-Pessimistic locking is useful when concurrent operations may modify the same resource and conflicting updates must be controlled.
-
-In inventory management, it helps ensure that stock validation and the corresponding update are performed under appropriate concurrency control.
-
-**Important:** The exact locking behavior depends on the database, transaction boundaries, and error-handling implementation.
-
-##  Real-Time Messaging Architecture
-
-NexCart also supports real-time communication through WebSocket and STOMP.
-
-```text
-Client
-  |
-  | WebSocket Connection + JWT
-  v
-STOMP JWT Authentication
-  |
-  v
-STOMP Authorization
-  |
-  v
-Chat Message Handler
-  |
-  v
-Message Service
-  |
-  v
-Database Persistence
-  |
-  v
-STOMP Topic Broadcast
-  |
-  v
-Conversation Subscribers
-```
-
-### Messaging Destinations
-
-| Purpose | Destination |
-|---|---|
-| WebSocket endpoint | `/ws` |
-| Send a message | `/app/chat.send` |
-| Subscribe to a conversation | `/topic/conversations/{conversationId}` |
-
-The server authenticates STOMP connections, checks subscription permissions, and derives the sender's identity from the authenticated principal rather than trusting a client-supplied sender ID.
-
-Messages are saved before being broadcast, so successful delivery through the messaging flow follows database persistence.
-
-The messaging feature has been manually tested with two participants communicating through separate browser tabs.
-
-##  Getting Started
-
-### Prerequisites
-
-- Git
-- JDK 21
-- PostgreSQL
-
-The project targets Java 21. Using JDK 21 locally aligns the development environment with the configured Java target.
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/praveenchoppa/NexCart_V2.git
-cd NexCart_V2
-```
-
-### 2. Configure PostgreSQL
-
-Create a PostgreSQL database for the application.
-
-Configure the database connection and required secrets using the property names expected by the backend's application configuration.
-
-Before running the application, verify that:
-- PostgreSQL is running.
-- The database exists.
-- The database credentials are correct.
-- Required JWT or other application secrets are configured.
-
-**Never commit real passwords, tokens, API keys, or production secrets to GitHub.**
-
-### 3. Run the backend
-
-From the repository root, run the following commands.
-
-**Windows PowerShell**
+In a separate terminal:
 
 ```powershell
-cd backend
-.\mvnw.cmd spring-boot:run
+cd frontend
+npm ci
+Copy-Item .env.example .env
+npm run dev
 ```
 
-**Linux or macOS**
+Open **http://127.0.0.1:5500**. Use this exact host and port with the default WebSocket allowlist. If the backend runs elsewhere, set `NEXCART_BACKEND_URL` in `frontend/.env`. See the [frontend guide](frontend/README.md) for proxy and static build details.
 
-```bash
-cd backend
-chmod +x mvnw
-./mvnw spring-boot:run
-```
+Register and sign in to browse the catalog. Registration creates a regular user. Admin screens require a separately provisioned `ADMIN` account. A new database starts without marketplace listings. Create a category with an admin account before creating a listing.
 
-##  Run the Tests
+## Tests and build
 
-Run the tests from the `backend` directory.
-
-**Windows PowerShell**
+Run backend tests from `backend/`:
 
 ```powershell
-.\mvnw.cmd clean test
+.\mvnw.cmd test
 ```
 
-**Linux or macOS**
+The default backend suite uses H2 and mocks. PostgreSQL tests are enabled when `NEXCART_TEST_POSTGRES_URL` points to a disposable PostgreSQL database and `NEXCART_TEST_POSTGRES_USER` is set. Set `NEXCART_TEST_POSTGRES_PASSWORD` when required. The suite creates and drops a dedicated test schema. Use the [PostgreSQL test instructions](backend/inventory-concurrency.md#postgresql-tests) and keep the development database separate.
 
-```bash
-./mvnw clean test
+Run frontend checks from `frontend/`:
+
+```powershell
+npm ci
+npm test
+npm run build
 ```
 
-The latest recorded clean test execution passed all 49 tests without failures or errors.
+Frontend tests cover API contracts and route rendering. The production build writes `frontend/dist/`.
 
-The tests use an H2 in-memory database for the application test context, keeping the automated test setup separate from the local PostgreSQL development database.
+For manual chat verification, use two signed-in participants in a conversation. The browser connects to `/ws` with bearer authentication in the STOMP `CONNECT` frame, publishes to `/app/chat.send`, and subscribes to `/topic/conversations/{conversationId}`. The [standalone WebSocket tester](backend/websocket-test/index.html) is also available.
 
-##  Manual WebSocket Testing
+## Author
 
-A browser-based testing page is available at:
-
-```text
-backend/websocket-test/index.html
-```
-
-To test the messaging flow locally:
-
-1. Start the backend.
-2. Serve the HTML file using a local development server.
-3. Obtain valid JWTs for two users who participate in the same conversation.
-4. Open the tester in two browser tabs.
-5. Connect both clients to the WebSocket endpoint.
-6. Subscribe both clients to the same authorized conversation.
-7. Send messages and verify that both participants receive the updates.
-
-The tester is intended for development and manual verification, not as a production chat interface.
-
-##  Security Considerations
-
-- Authenticate requests using JWT where required.
-- Enforce role-based authorization on protected endpoints.
-- Verify conversation membership before allowing subscriptions.
-- Derive the message sender from the authenticated principal.
-- Validate incoming request data.
-- Keep secrets outside source control.
-- Review authorization rules whenever new features or message destinations are introduced.
-
-##  Roadmap
-
-NexCart is an ongoing engineering project. Future development can focus on:
-
-- Expanding the e-commerce feature set.
-- Strengthening checkout and inventory consistency.
-- Improving automated concurrency and integration testing.
-- Enhancing API documentation and error handling.
-- Improving observability and operational reliability.
-- Exploring scalable architecture and distributed systems concepts.
-
-##  Author
-
-**Praveen Choppa**
-
-GitHub: [@praveenchoppa](https://github.com/praveenchoppa)
-
----
-
-*Built with Java and Spring Boot, with a focus on secure backend engineering, transactional consistency, concurrency control, and real-time systems.*
+Praveen Choppa ([@praveenchoppa](https://github.com/praveenchoppa))

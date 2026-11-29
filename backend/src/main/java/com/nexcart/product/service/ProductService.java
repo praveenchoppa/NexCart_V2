@@ -4,6 +4,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import com.nexcart.exception.BadRequestException;
 
 import com.nexcart.category.entity.Category;
 import com.nexcart.category.repository.CategoryRepository;
@@ -118,14 +120,19 @@ public Page<ProductResponseDTO> searchProducts(
                 .map(this::toResponseDTO);
     }
 
+    @Transactional
     public ProductResponseDTO updateProduct(String email, Long id, ProductRequestDTO request) {
 
         User currentUser = resolveUser(email);
 
-        Product product = productRepository.findById(id)
+        Product product = productRepository.findLockedById(id)
                 .orElseThrow(() -> new ProductNotFoundException("Product not found!"));
 
         assertCanModify(currentUser, product);
+
+        if (request.getVersion() == null || !request.getVersion().equals(product.getVersion())) {
+            throw new BadRequestException("Product version is missing or stale. Reload the product and retry.");
+        }
 
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new CategoryNotFoundException("Category not found!"));
@@ -137,7 +144,7 @@ public Page<ProductResponseDTO> searchProducts(
         product.setStatus(request.getStatus());
         product.setCategory(category);
 
-        Product updatedProduct = productRepository.save(product);
+        Product updatedProduct = productRepository.saveAndFlush(product);
 
         return toResponseDTO(updatedProduct);
     }
@@ -183,6 +190,7 @@ public Page<ProductResponseDTO> searchProducts(
         response.setPrice(product.getPrice());
         response.setDescription(product.getDescription());
         response.setStock(product.getStock());
+        response.setVersion(product.getVersion());
         response.setStatus(product.getStatus());
         response.setCategoryName(product.getCategory().getName());
 

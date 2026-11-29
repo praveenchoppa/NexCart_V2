@@ -5,9 +5,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +25,7 @@ import com.nexcart.order.entity.OrderStatus;
 import com.nexcart.order.repository.OrderItemRepository;
 import com.nexcart.order.repository.OrderRepository;
 import com.nexcart.product.entity.Product;
+import com.nexcart.product.enums.ProductStatus;
 import com.nexcart.product.repository.ProductRepository;
 import com.nexcart.user.entity.User;
 import com.nexcart.user.repository.UserRepository;
@@ -55,7 +56,7 @@ public class OrderService {
     @Transactional
     public OrderResponseDTO createOrder(String email) {
 
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.findLockedByEmail(email)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "User not found!"
@@ -77,62 +78,36 @@ public class OrderService {
         order.setUser(user);
         order.setStatus(OrderStatus.PLACED);
 
-        BigDecimal totalAmount = BigDecimal.ZERO;
-
-        for (CartItem cartItem : cart.getItems()) {
-
-            Product product = productRepository
-                    .findLockedById(
-                            cartItem.getProduct().getId()
-                    )
-                    .orElseThrow(() ->
-                            new ResourceNotFoundException(
-                                    "Product not found!"
-                            ));
-
-            if (product.getStock() < cartItem.getQuantity()) {
-                throw new BadRequestException(
-                        "Insufficient stock for product: "
-                                + product.getName()
-                );
-            }
+        Map<Long, Long> quantitiesByProduct = new TreeMap<>();
+        for (CartItem item : cart.getItems()) {
+            quantitiesByProduct.merge(item.getProduct().getId(), item.getQuantity().longValue(), Long::sum);
         }
 
-        for (CartItem cartItem : cart.getItems()) {
+        BigDecimal totalAmount = BigDecimal.ZERO;
+        for (var entry : quantitiesByProduct.entrySet()) {
+            Product product = lockProduct(entry.getKey());
 
-            Product product = productRepository
-                    .findLockedById(
-                            cartItem.getProduct().getId()
-                    )
-                    .orElseThrow(() ->
-                            new ResourceNotFoundException(
-                                    "Product not found!"
-                            ));
+            if (product.getStatus() != ProductStatus.ACTIVE) {
+                throw new BadRequestException("Product is not active: " + product.getName());
+            }
 
-            product.setStock(
-                    product.getStock()
-                            - cartItem.getQuantity()
-            );
+            if (product.getStock() < entry.getValue()) {
+                throw new BadRequestException("Insufficient stock for product: " + product.getName());
+            }
 
-            BigDecimal itemSubtotal =
-                    product.getPrice().multiply(
-                            BigDecimal.valueOf(
-                                    cartItem.getQuantity()
-                            )
-                    );
-
+            int quantity = entry.getValue().intValue();
             OrderItem orderItem = new OrderItem();
-
             orderItem.setOrder(order);
             orderItem.setProduct(product);
             orderItem.setPrice(product.getPrice());
-            orderItem.setQuantity(
-                    cartItem.getQuantity()
-            );
-
+            orderItem.setQuantity(quantity);
             order.getItems().add(orderItem);
+            totalAmount = totalAmount.add(product.getPrice().multiply(BigDecimal.valueOf(quantity)));
+        }
 
-            totalAmount = totalAmount.add(itemSubtotal);
+        for (OrderItem item : order.getItems()) {
+            Product product = item.getProduct();
+            product.setStock(product.getStock() - item.getQuantity());
         }
 
         order.setTotalAmount(totalAmount);
@@ -199,65 +174,28 @@ public class OrderService {
                 });
     }
 
-@Transactional(readOnly = true)
-public Page<OrderResponseDTO> getOrdersForSeller(
-        String email,
-        Pageable pageable) {
-
-    User seller = userRepository.findByEmail(email)
-            .orElseThrow(() ->
-                    new ResourceNotFoundException(
-                            "User not found!"
-                    ));
-
-    Page<OrderItem> orderItems =
-            orderItemRepository.findByProductSellerId(
-                    seller.getId(),
-                    pageable
-            );
-
-    Map<Long, OrderResponseDTO> orderMap =
-            new LinkedHashMap<>();
-
-    for (OrderItem orderItem : orderItems.getContent()) {
-
-        Order order = orderItem.getOrder();
-
-        OrderResponseDTO orderResponse =
-                orderMap.computeIfAbsent(
-                        order.getId(),
-                        id -> new OrderResponseDTO(
-                                order.getId(),
-                                order.getStatus().name(),
-                                BigDecimal.ZERO,
-                                order.getCreatedAt(),
-                                new ArrayList<>()
-                        )
-                );
-
-        orderResponse.getItems()
-                .add(toOrderItemResponseDTO(orderItem));
-
-        BigDecimal itemSubtotal =
-                orderItem.getPrice()
-                        .multiply(
-                                BigDecimal.valueOf(
-                                        orderItem.getQuantity()
-                                )
-                        );
-
-        orderResponse.setTotalAmount(
-                orderResponse.getTotalAmount()
-                        .add(itemSubtotal)
-        );
+    @Transactional(readOnly = true)
+    public Page<OrderResponseDTO> getOrdersForSeller(String email, Pageable pageable) {
+        User seller = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
+        Page<Order> orders = orderRepository.findSellerOrders(seller.getId(), pageable);
+        List<Long> orderIds = orders.getContent().stream().map(Order::getId).toList();
+        Map<Long, List<OrderItemResponseDTO>> itemsByOrder = new LinkedHashMap<>();
+        if (!orderIds.isEmpty()) {
+            for (OrderItem item : orderItemRepository.findByOrderIdInAndProductSellerIdOrderByIdAsc(
+                    orderIds, seller.getId())) {
+                itemsByOrder.computeIfAbsent(item.getOrder().getId(), id -> new ArrayList<>())
+                        .add(toOrderItemResponseDTO(item));
+            }
+        }
+        return orders.map(order -> {
+            List<OrderItemResponseDTO> items = itemsByOrder.getOrDefault(order.getId(), List.of());
+            BigDecimal total = items.stream().map(OrderItemResponseDTO::getSubtotal)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            return new OrderResponseDTO(order.getId(), order.getStatus().name(), total,
+                    order.getCreatedAt(), items);
+        });
     }
-
-    return new PageImpl<>(
-            new ArrayList<>(orderMap.values()),
-            pageable,
-            orderMap.size()
-    );
-}
 
     @Transactional(readOnly = true)
     public Page<OrderResponseDTO> getAllOrders(
@@ -286,7 +224,7 @@ public Page<OrderResponseDTO> getOrdersForSeller(
             OrderStatus newStatus) {
 
         Order order = orderRepository
-                .findById(orderId)
+                .findLockedById(orderId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "Order not found!"
@@ -306,22 +244,21 @@ public Page<OrderResponseDTO> getOrdersForSeller(
 
         if (newStatus == OrderStatus.CANCELLED) {
 
-            for (OrderItem orderItem : order.getItems()) {
-
-                Product product = productRepository
-                        .findLockedById(
-                                orderItem.getProduct().getId()
-                        )
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Product not found!"
-                                ));
-
-                product.setStock(
-                        product.getStock()
-                                + orderItem.getQuantity()
-                );
+            Map<Long, Long> quantitiesByProduct = new TreeMap<>();
+            for (OrderItem item : order.getItems()) {
+                quantitiesByProduct.merge(item.getProduct().getId(), item.getQuantity().longValue(), Long::sum);
             }
+            Map<Product, Integer> restoredStocks = new LinkedHashMap<>();
+            for (var entry : quantitiesByProduct.entrySet()) {
+                Product product = lockProduct(entry.getKey());
+                long restoredStock = product.getStock() + entry.getValue();
+                if (restoredStock > Integer.MAX_VALUE) {
+                    throw new BadRequestException("Cannot cancel order: restoring stock would exceed the limit for "
+                            + product.getName());
+                }
+                restoredStocks.put(product, (int) restoredStock);
+            }
+            restoredStocks.forEach(Product::setStock);
         }
 
         order.setStatus(newStatus);
@@ -336,6 +273,11 @@ public Page<OrderResponseDTO> getOrdersForSeller(
                         .map(this::toOrderItemResponseDTO)
                         .toList()
         );
+    }
+
+    private Product lockProduct(Long productId) {
+        return productRepository.findLockedById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found!"));
     }
 
     private OrderItemResponseDTO toOrderItemResponseDTO(

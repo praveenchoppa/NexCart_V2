@@ -1,5 +1,6 @@
 package com.nexcart.product.service;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.security.access.AccessDeniedException;
@@ -36,6 +37,15 @@ public class ProductImageService {
         this.productRepository = productRepository;
         this.userRepository = userRepository;
         this.cloudinaryService = cloudinaryService;
+    }
+
+    public List<ProductImageResponseDTO> getImages(Long productId) {
+        if (!productRepository.existsById(productId)) {
+            throw new ProductNotFoundException("Product not found!");
+        }
+        return productImageRepository.findByProductIdOrderByIdAsc(productId).stream()
+                .map(image -> new ProductImageResponseDTO(image.getId(), image.getImageUrl(), productId))
+                .toList();
     }
 
     public ProductImageResponseDTO addImage(

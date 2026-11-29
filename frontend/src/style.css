@@ -1,0 +1,664 @@
+:root {
+  font-family: "Segoe UI",system-ui,sans-serif;
+  color: #172442;
+  background: #f5f7fc;
+  line-height: 1.55;
+  font-synthesis: none;
+  --ink: #172442;
+  --muted: #58657d;
+  --blue: #315ed6;
+  --blue-dark: #254bb4;
+  --border: #dfe6f2;
+  --white: #fff;
+  --radius: 18px;
+  --shadow: 0 12px 30px #1a325609}
+  * {
+    box-sizing: border-box}
+    body {
+      margin: 0;
+      min-width: 300px}
+      a {
+        color: var(--blue);
+        text-decoration: none}
+        a:hover {
+          text-decoration: underline}
+          button,input,select,textarea {
+            font: inherit}
+            button,.button {
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              gap: .45rem;
+              border: 1px solid transparent;
+              border-radius: 10px;
+              background: var(--blue);
+              color: #fff;
+              padding: .66rem 1rem;
+              font-weight: 650;
+              cursor: pointer;
+              text-decoration: none;
+              white-space: nowrap}
+              button:hover,.button:hover {
+                background: var(--blue-dark);
+                text-decoration: none}
+                button:disabled {
+                  opacity: .55;
+                  cursor: not-allowed}
+                  .secondary {
+                    color: var(--ink);
+                    background: #fff;
+                    border-color: var(--border)}
+                    .secondary:hover {
+                      background: #eef3ff}
+                      .iconButton {
+                        display: inline-grid;
+                        place-items: center;
+                        padding: .55rem;
+                        background: #fff;
+                        color: var(--ink);
+                        border-color: var(--border)}
+                        .iconButton:hover {
+                          background: #eef3ff}
+                          :focus-visible {
+                            outline: 3px solid #687ef4;
+                            outline-offset: 3px}
+                            input,select,textarea {
+                              display: block;
+                              width: 100%;
+                              min-width: 0;
+                              border: 1px solid #cbd5e5;
+                              border-radius: 9px;
+                              padding: .63rem .72rem;
+                              background: #fff;
+                              color: var(--ink)}
+                              textarea {
+                                resize: vertical}
+                                select {
+                                  appearance: none;
+                                  padding-right: 2rem;
+                                  background: #fff linear-gradient(45deg,transparent 50%,#334974 50%) right 14px center/5px 5px no-repeat}
+                                  label {
+                                    display: grid;
+                                    gap: .35rem;
+                                    font-size: .9rem;
+                                    font-weight: 650}
+                                    form {
+                                      display: grid;
+                                      gap: 1rem}
+                                      form>button {
+                                        justify-self: start}
+                                        h1,h2,h3,p {
+                                          margin: 0 0 .7rem}
+                                          h1,h2,h3 {
+                                            line-height: 1.18;
+                                            letter-spacing: -.025em}
+                                            h1 {
+                                              font-size: clamp(2.1rem,5vw,3.5rem)}
+                                              h2 {
+                                                font-size: 1.28rem}
+                                                p:last-child {
+                                                  margin-bottom: 0}
+                                                  .muted,time {
+                                                    color: var(--muted)}
+                                                    .shell {
+                                                      max-width: 1240px;
+                                                      padding-inline: clamp(1rem,4vw,3rem);
+                                                      margin-inline: auto}
+                                                      .siteContent {
+                                                        min-height: calc(100vh - 150px);
+                                                        padding-block: 2.2rem 4rem}
+                                                        .skipLink {
+                                                          position: fixed;
+                                                          left: 1rem;
+                                                          top: -5rem;
+                                                          z-index: 8;
+                                                          background: #fff;
+                                                          padding: 1rem}
+                                                          .skipLink:focus {
+                                                            top: 1rem}
+                                                            .topbar {
+                                                              background: #fff;
+                                                              border-bottom: 1px solid var(--border);
+                                                              position: sticky;
+                                                              top: 0;
+                                                              z-index: 3}
+                                                              .navWrap {
+                                                                display: flex;
+                                                                align-items: center;
+                                                                gap: 2.6rem;
+                                                                min-height: 72px}
+                                                                .brand {
+                                                                  font-weight: 850;
+                                                                  letter-spacing: -.065em;
+                                                                  font-size: 1.6rem;
+                                                                  color: var(--ink);
+                                                                  display: inline-flex;
+                                                                  align-items: center;
+                                                                  white-space: nowrap}
+                                                                  .brand:hover {
+                                                                    text-decoration: none}
+                                                                    .brand>span:last-child {
+                                                                      color: var(--blue)}
+                                                                      .brandIcon {
+                                                                        display: grid;
+                                                                        place-items: center;
+                                                                        background: var(--blue);
+                                                                        color: white;
+                                                                        border-radius: 11px;
+                                                                        width: 36px;
+                                                                        height: 36px;
+                                                                        margin-right: .48rem}
+                                                                        .navLinks,.navActions {
+                                                                          display: flex;
+                                                                          align-items: center;
+                                                                          gap: 1.05rem}
+                                                                          .navLinks {
+                                                                            flex: 1}
+                                                                            .navActions {
+                                                                              margin-left: auto}
+                                                                              .navLinks>a,.navActions>a:not(.button) {
+                                                                                color: var(--muted);
+                                                                                font-weight: 650}
+                                                                                .navLinks a.active {
+                                                                                  color: var(--blue)}
+                                                                                  .cartLink {
+                                                                                    display: inline-flex;
+                                                                                    align-items: center;
+                                                                                    gap: .35rem}
+                                                                                    .mobileMenu {
+                                                                                      display: none}
+                                                                                      footer {
+                                                                                        border-top: 1px solid var(--border);
+                                                                                        background: #fff;
+                                                                                        color: var(--muted);
+                                                                                        padding: 1.2rem 0}
+                                                                                        .row {
+                                                                                          display: flex;
+                                                                                          flex-wrap: wrap;
+                                                                                          align-items: center;
+                                                                                          gap: .7rem}
+                                                                                          .spread {
+                                                                                            justify-content: space-between}
+                                                                                            .end {
+                                                                                              justify-content: flex-end}
+                                                                                              .bottom {
+                                                                                                align-items: end}
+                                                                                                .pageTitle {
+                                                                                                  display: flex;
+                                                                                                  gap: 1rem;
+                                                                                                  justify-content: space-between;
+                                                                                                  align-items: end;
+                                                                                                  flex-wrap: wrap;
+                                                                                                  margin-bottom: 1.45rem}
+                                                                                                  .pageTitle h1 {
+                                                                                                    margin-bottom: 0}
+                                                                                                    .eyebrow {
+                                                                                                      font-size: .85rem;
+                                                                                                      font-weight: 800;
+                                                                                                      text-transform: uppercase;
+                                                                                                      letter-spacing: .12em;
+                                                                                                      color: #3355a5}
+                                                                                                      .panel {
+                                                                                                        background: #fff;
+                                                                                                        border: 1px solid var(--border);
+                                                                                                        border-radius: var(--radius);
+                                                                                                        box-shadow: var(--shadow);
+                                                                                                        padding: clamp(1rem,3vw,1.5rem)}
+                                                                                                        .stack {
+                                                                                                          display: grid;
+                                                                                                          gap: 1rem}
+                                                                                                          .narrow {
+                                                                                                            max-width: 860px}
+                                                                                                            .back {
+                                                                                                              display: inline-block;
+                                                                                                              margin-bottom: .9rem}
+                                                                                                              .full {
+                                                                                                                grid-column: 1/-1}
+                                                                                                                .notice {
+                                                                                                                  padding: .75rem 1rem;
+                                                                                                                  background: #e8f5ee;
+                                                                                                                  border: 1px solid #b6dcc6;
+                                                                                                                  color: #195239;
+                                                                                                                  border-radius: 10px;
+                                                                                                                  margin: .7rem 0}
+                                                                                                                  .notice.error {
+                                                                                                                    color: #8c3027;
+                                                                                                                    background: #fff1ee;
+                                                                                                                    border-color: #edc9c4}
+                                                                                                                    .loading {
+                                                                                                                      padding: 1.8rem 0;
+                                                                                                                      color: var(--muted)}
+                                                                                                                      .empty {
+                                                                                                                        text-align: center;
+                                                                                                                        border: 1px dashed #c7d3ea;
+                                                                                                                        border-radius: var(--radius);
+                                                                                                                        padding: 3rem 1rem;
+                                                                                                                        background: #f9fbff;
+                                                                                                                        color: var(--muted)}
+                                                                                                                        .empty h2 {
+                                                                                                                          color: var(--ink);
+                                                                                                                          margin-top: .6rem}
+                                                                                                                          .empty a {
+                                                                                                                            margin-top: .6rem}
+                                                                                                                            .pagination {
+                                                                                                                              display: flex;
+                                                                                                                              justify-content: center;
+                                                                                                                              align-items: center;
+                                                                                                                              gap: .8rem;
+                                                                                                                              margin: 1.35rem 0}
+                                                                                                                              .badge {
+                                                                                                                                background: #e9effd;
+                                                                                                                                color: #214a9c;
+                                                                                                                                border-radius: 30px;
+                                                                                                                                padding: .27rem .64rem;
+                                                                                                                                font-size: .87rem;
+                                                                                                                                font-weight: 650;
+                                                                                                                                text-transform: capitalize;
+                                                                                                                                white-space: nowrap}
+                                                                                                                                .badge.active,.badge.delivered {
+                                                                                                                                  background: #e2f5e9;
+                                                                                                                                  color: #225b40}
+                                                                                                                                  .badge.cancelled,.badge.inactive,.badge.discontinued {
+                                                                                                                                    background: #f1edf4;
+                                                                                                                                    color: #62516c}
+                                                                                                                                    .hero {
+                                                                                                                                      position: relative;
+                                                                                                                                      display: grid;
+                                                                                                                                      grid-template-columns: 1.15fr .85fr;
+                                                                                                                                      overflow: hidden;
+                                                                                                                                      background: linear-gradient(135deg,#edf3ff,#dce8ff);
+                                                                                                                                      border: 1px solid #d7e2fb;
+                                                                                                                                      border-radius: 28px;
+                                                                                                                                      padding: clamp(1.5rem,5vw,4.5rem);
+                                                                                                                                      min-height: 388px;
+                                                                                                                                      align-items: center}
+                                                                                                                                      .heroCopy {
+                                                                                                                                        position: relative;
+                                                                                                                                        z-index: 1}
+                                                                                                                                        .hero h1 {
+                                                                                                                                          font-size: clamp(2.4rem,5.2vw,4.2rem);
+                                                                                                                                          line-height: 1.04;
+                                                                                                                                          letter-spacing: -.07em;
+                                                                                                                                          margin: .75rem 0 1.1rem}
+                                                                                                                                          .hero h1 em {
+                                                                                                                                            font-style: normal;
+                                                                                                                                            color: var(--blue)}
+                                                                                                                                            .heroCopy>p:not(.eyebrow) {
+                                                                                                                                              color: #45577b;
+                                                                                                                                              max-width: 35rem;
+                                                                                                                                              font-size: 1.03rem}
+                                                                                                                                              .heroSearch {
+                                                                                                                                                margin-top: 1.4rem;
+                                                                                                                                                display: flex;
+                                                                                                                                                align-items: center;
+                                                                                                                                                gap: .45rem;
+                                                                                                                                                background: #fff;
+                                                                                                                                                border: 1px solid #dae3f7;
+                                                                                                                                                padding: .35rem .4rem .35rem .8rem;
+                                                                                                                                                border-radius: 13px;
+                                                                                                                                                max-width: 520px;
+                                                                                                                                                box-shadow: var(--shadow)}
+                                                                                                                                                .heroSearch>svg {
+                                                                                                                                                  flex: none;
+                                                                                                                                                  color: #425a8f}
+                                                                                                                                                  .heroSearch input {
+                                                                                                                                                    border: none;
+                                                                                                                                                    background: transparent;
+                                                                                                                                                    padding: .5rem;
+                                                                                                                                                    min-width: 0}
+                                                                                                                                                    .heroArt {
+                                                                                                                                                      position: relative;
+                                                                                                                                                      height: 278px;
+                                                                                                                                                      min-width: 0}
+                                                                                                                                                      .orbit {
+                                                                                                                                                        position: absolute;
+                                                                                                                                                        inset: 2% 0 0 7%;
+                                                                                                                                                        border: 1px solid #a0b7ef;
+                                                                                                                                                        border-radius: 50%;
+                                                                                                                                                        transform: rotate(-24deg);
+                                                                                                                                                        background: radial-gradient(ellipse,#eff5ff66 10%,transparent 64%)}
+                                                                                                                                                        .artTile {
+                                                                                                                                                          position: absolute;
+                                                                                                                                                          display: grid;
+                                                                                                                                                          place-items: center;
+                                                                                                                                                          width: 112px;
+                                                                                                                                                          height: 104px;
+                                                                                                                                                          border-radius: 23px;
+                                                                                                                                                          border: 1px solid #ffffff85;
+                                                                                                                                                          box-shadow: 8px 15px 28px #203d8134}
+                                                                                                                                                          .artTile svg {
+                                                                                                                                                            width: 50%;
+                                                                                                                                                            height: 50%;
+                                                                                                                                                            stroke-width: 1.55}
+                                                                                                                                                            .books {
+                                                                                                                                                              left: 16%;
+                                                                                                                                                              top: 10%;
+                                                                                                                                                              background: #fff;
+                                                                                                                                                              transform: rotate(-17deg);
+                                                                                                                                                              color: #395ac1}
+                                                                                                                                                              .audio {
+                                                                                                                                                                right: 7%;
+                                                                                                                                                                top: 2%;
+                                                                                                                                                                background: #bacdfc;
+                                                                                                                                                                transform: rotate(17deg);
+                                                                                                                                                                color: #2a499c}
+                                                                                                                                                                .chair {
+                                                                                                                                                                  left: 33%;
+                                                                                                                                                                  bottom: 5%;
+                                                                                                                                                                  background: #8da9f5;
+                                                                                                                                                                  transform: rotate(12deg);
+                                                                                                                                                                  color: #193982}
+                                                                                                                                                                  .bag {
+                                                                                                                                                                    right: 0;
+                                                                                                                                                                    bottom: 10%;
+                                                                                                                                                                    background: #3b63cf;
+                                                                                                                                                                    transform: rotate(-13deg);
+                                                                                                                                                                    color: #fff}
+                                                                                                                                                                    .homeSection {
+                                                                                                                                                                      margin-top: 2.2rem}
+                                                                                                                                                                      .features {
+                                                                                                                                                                        display: grid;
+                                                                                                                                                                        grid-template-columns: repeat(3,1fr);
+                                                                                                                                                                        gap: 1rem;
+                                                                                                                                                                        margin-top: 1rem}
+                                                                                                                                                                        .features a {
+                                                                                                                                                                          display: block;
+                                                                                                                                                                          color: var(--ink);
+                                                                                                                                                                          padding: 1.35rem;
+                                                                                                                                                                          border: 1px solid var(--border);
+                                                                                                                                                                          border-radius: var(--radius);
+                                                                                                                                                                          background: #fff;
+                                                                                                                                                                          box-shadow: var(--shadow)}
+                                                                                                                                                                          .features a:hover {
+                                                                                                                                                                            text-decoration: none;
+                                                                                                                                                                            border-color: #9eb5f5}
+                                                                                                                                                                            .features svg {
+                                                                                                                                                                              color: var(--blue);
+                                                                                                                                                                              margin-bottom: 1rem}
+                                                                                                                                                                              .features p {
+                                                                                                                                                                                color: var(--muted)}
+                                                                                                                                                                                .grid {
+                                                                                                                                                                                  display: grid;
+                                                                                                                                                                                  grid-template-columns: repeat(4,minmax(0,1fr));
+                                                                                                                                                                                  gap: 1rem;
+                                                                                                                                                                                  margin-top: 1rem}
+                                                                                                                                                                                  .productCard {
+                                                                                                                                                                                    border: 1px solid var(--border);
+                                                                                                                                                                                    border-radius: var(--radius);
+                                                                                                                                                                                    overflow: hidden;
+                                                                                                                                                                                    background: #fff;
+                                                                                                                                                                                    box-shadow: var(--shadow);
+                                                                                                                                                                                    color: var(--ink)}
+                                                                                                                                                                                    .productCard:hover {
+                                                                                                                                                                                      border-color: #a3b6eb;
+                                                                                                                                                                                      text-decoration: none;
+                                                                                                                                                                                      box-shadow: 0 13px 26px #25479516}
+                                                                                                                                                                                      .productVisual {
+                                                                                                                                                                                        min-height: 145px;
+                                                                                                                                                                                        display: grid;
+                                                                                                                                                                                        place-items: center;
+                                                                                                                                                                                        background: linear-gradient(140deg,#e9efff,#dbe7ff);
+                                                                                                                                                                                        color: #496ac7}
+                                                                                                                                                                                        .productInfo {
+                                                                                                                                                                                          padding: 1rem}
+                                                                                                                                                                                          .productInfo h2 {
+                                                                                                                                                                                            overflow-wrap: anywhere}
+                                                                                                                                                                                            .productInfo p {
+                                                                                                                                                                                              font-size: .88rem}
+                                                                                                                                                                                              .productInfo strong {
+                                                                                                                                                                                                font-size: 1.12rem}
+                                                                                                                                                                                                .filters {
+                                                                                                                                                                                                  display: grid;
+                                                                                                                                                                                                  grid-template-columns: 1.25fr 1fr .7fr .7fr 1fr auto;
+                                                                                                                                                                                                  align-items: end;
+                                                                                                                                                                                                  gap: .8rem}
+                                                                                                                                                                                                  .detail {
+                                                                                                                                                                                                    display: grid;
+                                                                                                                                                                                                    grid-template-columns: 1.05fr 1fr;
+                                                                                                                                                                                                    gap: clamp(1rem,5vw,4rem);
+                                                                                                                                                                                                    align-items: start}
+                                                                                                                                                                                                    .detail .productVisual {
+                                                                                                                                                                                                      min-height: 340px;
+                                                                                                                                                                                                      border-radius: var(--radius)}
+                                                                                                                                                                                                      .detailPrice {
+                                                                                                                                                                                                        font-size: 2rem;
+                                                                                                                                                                                                        font-weight: 800;
+                                                                                                                                                                                                        margin-top: 1rem}
+                                                                                                                                                                                                        .description {
+                                                                                                                                                                                                          white-space: pre-wrap;
+                                                                                                                                                                                                          overflow-wrap: anywhere}
+                                                                                                                                                                                                          .detail form {
+                                                                                                                                                                                                            margin: 1rem 0}
+                                                                                                                                                                                                            .quantity {
+                                                                                                                                                                                                              width: 5.6rem}
+                                                                                                                                                                                                              .authPage {
+                                                                                                                                                                                                                display: grid;
+                                                                                                                                                                                                                grid-template-columns: 1fr minmax(290px,440px);
+                                                                                                                                                                                                                gap: 2rem;
+                                                                                                                                                                                                                max-width: 1040px;
+                                                                                                                                                                                                                align-items: stretch}
+                                                                                                                                                                                                                .authSide {
+                                                                                                                                                                                                                  padding: clamp(1.5rem,4vw,3rem);
+                                                                                                                                                                                                                  border-radius: 26px;
+                                                                                                                                                                                                                  background: #dfeaff;
+                                                                                                                                                                                                                  color: #173265}
+                                                                                                                                                                                                                  .authSide h1 {
+                                                                                                                                                                                                                    margin: 1rem 0}
+                                                                                                                                                                                                                    .authForm form,.manageLayout form {
+                                                                                                                                                                                                                      margin-block: 1rem}
+                                                                                                                                                                                                                      .authForm form button {
+                                                                                                                                                                                                                        width: 100%}
+                                                                                                                                                                                                                        .cartLayout,.manageLayout {
+                                                                                                                                                                                                                          display: grid;
+                                                                                                                                                                                                                          grid-template-columns: 2fr 1fr;
+                                                                                                                                                                                                                          gap: 1rem;
+                                                                                                                                                                                                                          align-items: start}
+                                                                                                                                                                                                                          .cartLine,.manageLine,.orderLine {
+                                                                                                                                                                                                                            padding: .9rem 0;
+                                                                                                                                                                                                                            border-bottom: 1px solid var(--border)}
+                                                                                                                                                                                                                            .cartLine:last-child,.manageLine:last-child {
+                                                                                                                                                                                                                              border-bottom: 0}
+                                                                                                                                                                                                                              .cartLine {
+                                                                                                                                                                                                                                display: grid;
+                                                                                                                                                                                                                                grid-template-columns: 1.1fr 1fr auto auto;
+                                                                                                                                                                                                                                align-items: center;
+                                                                                                                                                                                                                                gap: .8rem}
+                                                                                                                                                                                                                                .manageLine {
+                                                                                                                                                                                                                                  display: flex;
+                                                                                                                                                                                                                                  align-items: center;
+                                                                                                                                                                                                                                  justify-content: space-between;
+                                                                                                                                                                                                                                  gap: .9rem;
+                                                                                                                                                                                                                                  flex-wrap: wrap}
+                                                                                                                                                                                                                                  .summary button {
+                                                                                                                                                                                                                                    width: 100%;
+                                                                                                                                                                                                                                    margin-top: 1rem}
+                                                                                                                                                                                                                                    .orderCard h2,.cartLine p,.manageLine p,.orderLine p {
+                                                                                                                                                                                                                                      margin-bottom: 0}
+                                                                                                                                                                                                                                      .orderTotal {
+                                                                                                                                                                                                                                        margin-top: 1rem}
+                                                                                                                                                                                                                                        .orderActions {
+                                                                                                                                                                                                                                          margin: .55rem 0 1rem}
+                                                                                                                                                                                                                                          .formGrid {
+                                                                                                                                                                                                                                            display: grid;
+                                                                                                                                                                                                                                            grid-template-columns: 1fr 1fr}
+                                                                                                                                                                                                                                            .imageEditor {
+                                                                                                                                                                                                                                              margin-top: 1rem}
+                                                                                                                                                                                                                                              .images {
+                                                                                                                                                                                                                                                display: flex;
+                                                                                                                                                                                                                                                flex-wrap: wrap;
+                                                                                                                                                                                                                                                gap: 1rem;
+                                                                                                                                                                                                                                                margin-top: 1rem}
+                                                                                                                                                                                                                                                .images img {
+                                                                                                                                                                                                                                                  display: block;
+                                                                                                                                                                                                                                                  width: 130px;
+                                                                                                                                                                                                                                                  height: 110px;
+                                                                                                                                                                                                                                                  object-fit: cover;
+                                                                                                                                                                                                                                                  border-radius: 10px;
+                                                                                                                                                                                                                                                  margin-bottom: .5rem}
+                                                                                                                                                                                                                                                  .chatLayout {
+                                                                                                                                                                                                                                                    display: grid;
+                                                                                                                                                                                                                                                    grid-template-columns: minmax(210px,1fr) minmax(0,2.3fr);
+                                                                                                                                                                                                                                                    gap: 1rem;
+                                                                                                                                                                                                                                                    align-items: start}
+                                                                                                                                                                                                                                                    .inbox>a {
+                                                                                                                                                                                                                                                      display: grid;
+                                                                                                                                                                                                                                                      gap: .25rem;
+                                                                                                                                                                                                                                                      padding: .75rem .65rem;
+                                                                                                                                                                                                                                                      border-radius: 9px;
+                                                                                                                                                                                                                                                      color: var(--ink)}
+                                                                                                                                                                                                                                                      .inbox>a.active {
+                                                                                                                                                                                                                                                        background: #e8efff;
+                                                                                                                                                                                                                                                        color: #224cae}
+                                                                                                                                                                                                                                                        .inbox>a span {
+                                                                                                                                                                                                                                                          font-size: .88rem;
+                                                                                                                                                                                                                                                          color: var(--muted)}
+                                                                                                                                                                                                                                                          .inbox .pagination {
+                                                                                                                                                                                                                                                            flex-wrap: wrap}
+                                                                                                                                                                                                                                                            .messages {
+                                                                                                                                                                                                                                                              overflow: auto;
+                                                                                                                                                                                                                                                              max-height: 55vh;
+                                                                                                                                                                                                                                                              min-height: 12rem;
+                                                                                                                                                                                                                                                              background: #f5f7fc;
+                                                                                                                                                                                                                                                              border-radius: 12px;
+                                                                                                                                                                                                                                                              padding: 1rem;
+                                                                                                                                                                                                                                                              margin: 1rem 0}
+                                                                                                                                                                                                                                                              .bubble {
+                                                                                                                                                                                                                                                                border: 1px solid var(--border);
+                                                                                                                                                                                                                                                                background: #fff;
+                                                                                                                                                                                                                                                                border-radius: 10px;
+                                                                                                                                                                                                                                                                padding: .65rem .75rem;
+                                                                                                                                                                                                                                                                margin-bottom: .55rem;
+                                                                                                                                                                                                                                                                overflow-wrap: anywhere;
+                                                                                                                                                                                                                                                                white-space: pre-wrap}
+                                                                                                                                                                                                                                                                .bubble time {
+                                                                                                                                                                                                                                                                  font-size: .85rem}
+                                                                                                                                                                                                                                                                  .bubble p {
+                                                                                                                                                                                                                                                                    margin: .25rem 0 0}
+                                                                                                                                                                                                                                                                    .chatForm label {
+                                                                                                                                                                                                                                                                      flex: 1;
+                                                                                                                                                                                                                                                                      min-width: 150px}
+                                                                                                                                                                                                                                                                      .chatForm+p {
+                                                                                                                                                                                                                                                                        margin-top: .75rem}
+                                                                                                                                                                                                                                                                        .dialogBody {
+                                                                                                                                                                                                                                                                          margin: 1rem 0}
+                                                                                                                                                                                                                                                                          dialog {
+                                                                                                                                                                                                                                                                            color: var(--ink);
+                                                                                                                                                                                                                                                                            width: min(92vw,460px);
+                                                                                                                                                                                                                                                                            border: 1px solid var(--border);
+                                                                                                                                                                                                                                                                            border-radius: var(--radius);
+                                                                                                                                                                                                                                                                            padding: 1.25rem;
+                                                                                                                                                                                                                                                                            box-shadow: 0 28px 75px #14223a35}
+                                                                                                                                                                                                                                                                            dialog::backdrop {
+                                                                                                                                                                                                                                                                              background: #13213b75}
+                                                                                                                                                                                                                                                                              @media(max-width:1000px) {
+                                                                                                                                                                                                                                                                                .navWrap {
+                                                                                                                                                                                                                                                                                  gap: 1.15rem}
+                                                                                                                                                                                                                                                                                  .navLinks,.navActions {
+                                                                                                                                                                                                                                                                                    gap: .65rem}
+                                                                                                                                                                                                                                                                                    .filters {
+                                                                                                                                                                                                                                                                                      grid-template-columns: repeat(3,1fr)}
+                                                                                                                                                                                                                                                                                      .grid {
+                                                                                                                                                                                                                                                                                        grid-template-columns: repeat(3,minmax(0,1fr))}
+                                                                                                                                                                                                                                                                                        .cartLine {
+                                                                                                                                                                                                                                                                                          grid-template-columns: 1fr 1fr}
+                                                                                                                                                                                                                                                                                          .artTile {
+                                                                                                                                                                                                                                                                                            width: 89px;
+                                                                                                                                                                                                                                                                                            height: 85px}
+                                                                                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                                                                                          @media(max-width:760px) {
+                                                                                                                                                                                                                                                                                            .navWrap {
+                                                                                                                                                                                                                                                                                              justify-content: space-between;
+                                                                                                                                                                                                                                                                                              min-height: 64px}
+                                                                                                                                                                                                                                                                                              .mobileMenu {
+                                                                                                                                                                                                                                                                                                display: inline-grid}
+                                                                                                                                                                                                                                                                                                .navLinks {
+                                                                                                                                                                                                                                                                                                  display: none;
+                                                                                                                                                                                                                                                                                                  position: absolute;
+                                                                                                                                                                                                                                                                                                  inset: 100% 0 auto;
+                                                                                                                                                                                                                                                                                                  background: #fff;
+                                                                                                                                                                                                                                                                                                  border-bottom: 1px solid var(--border);
+                                                                                                                                                                                                                                                                                                  padding: 1rem;
+                                                                                                                                                                                                                                                                                                  box-shadow: var(--shadow)}
+                                                                                                                                                                                                                                                                                                  .navLinks.open {
+                                                                                                                                                                                                                                                                                                    display: flex;
+                                                                                                                                                                                                                                                                                                    align-items: flex-start;
+                                                                                                                                                                                                                                                                                                    flex-direction: column}
+                                                                                                                                                                                                                                                                                                    .navActions {
+                                                                                                                                                                                                                                                                                                      margin-left: 0;
+                                                                                                                                                                                                                                                                                                      flex-wrap: wrap}
+                                                                                                                                                                                                                                                                                                      .siteContent {
+                                                                                                                                                                                                                                                                                                        padding-top: 1.25rem}
+                                                                                                                                                                                                                                                                                                        .hero {
+                                                                                                                                                                                                                                                                                                          grid-template-columns: 1fr;
+                                                                                                                                                                                                                                                                                                          min-height: unset}
+                                                                                                                                                                                                                                                                                                          .heroArt {
+                                                                                                                                                                                                                                                                                                            height: 142px;
+                                                                                                                                                                                                                                                                                                            margin-top: 1rem}
+                                                                                                                                                                                                                                                                                                            .artTile {
+                                                                                                                                                                                                                                                                                                              width: 68px;
+                                                                                                                                                                                                                                                                                                              height: 65px}
+                                                                                                                                                                                                                                                                                                              .books {
+                                                                                                                                                                                                                                                                                                                left: 12%}
+                                                                                                                                                                                                                                                                                                                .audio {
+                                                                                                                                                                                                                                                                                                                  right: 23%}
+                                                                                                                                                                                                                                                                                                                  .chair {
+                                                                                                                                                                                                                                                                                                                    left: 41%}
+                                                                                                                                                                                                                                                                                                                    .bag {
+                                                                                                                                                                                                                                                                                                                      right: 7%}
+                                                                                                                                                                                                                                                                                                                      .grid {
+                                                                                                                                                                                                                                                                                                                        grid-template-columns: repeat(2,minmax(0,1fr))}
+                                                                                                                                                                                                                                                                                                                        .features {
+                                                                                                                                                                                                                                                                                                                          grid-template-columns: 1fr}
+                                                                                                                                                                                                                                                                                                                          .detail,.cartLayout,.manageLayout,.authPage {
+                                                                                                                                                                                                                                                                                                                            grid-template-columns: 1fr}
+                                                                                                                                                                                                                                                                                                                            .detail .productVisual {
+                                                                                                                                                                                                                                                                                                                              min-height: 225px}
+                                                                                                                                                                                                                                                                                                                              .chatLayout {
+                                                                                                                                                                                                                                                                                                                                grid-template-columns: 1fr}
+                                                                                                                                                                                                                                                                                                                                .heroSearch input {
+                                                                                                                                                                                                                                                                                                                                  font-size: .9rem}
+                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                @media(max-width:450px) {
+                                                                                                                                                                                                                                                                                                                                  .grid,.filters,.formGrid {
+                                                                                                                                                                                                                                                                                                                                    grid-template-columns: repeat(2,minmax(0,1fr))}
+                                                                                                                                                                                                                                                                                                                                    .productInfo {
+                                                                                                                                                                                                                                                                                                                                      padding: .7rem}
+                                                                                                                                                                                                                                                                                                                                      .productVisual {
+                                                                                                                                                                                                                                                                                                                                        min-height: 100px}
+                                                                                                                                                                                                                                                                                                                                        .productInfo h2 {
+                                                                                                                                                                                                                                                                                                                                          font-size: 1rem}
+                                                                                                                                                                                                                                                                                                                                          .heroSearch {
+                                                                                                                                                                                                                                                                                                                                            flex-wrap: wrap}
+                                                                                                                                                                                                                                                                                                                                            .heroSearch input {
+                                                                                                                                                                                                                                                                                                                                              flex: 1}
+                                                                                                                                                                                                                                                                                                                                              .heroSearch button {
+                                                                                                                                                                                                                                                                                                                                                width: 100%}
+                                                                                                                                                                                                                                                                                                                                                .cartLine {
+                                                                                                                                                                                                                                                                                                                                                  grid-template-columns: 1fr}
+                                                                                                                                                                                                                                                                                                                                                  .filters label:first-child {
+                                                                                                                                                                                                                                                                                                                                                    grid-column: 1/-1}
+                                                                                                                                                                                                                                                                                                                                                    .authPage {
+                                                                                                                                                                                                                                                                                                                                                      gap: 1rem}
+                                                                                                                                                                                                                                                                                                                                                      .notice {
+                                                                                                                                                                                                                                                                                                                                                        overflow-wrap: anywhere}
+                                                                                                                                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                                                                                                                                      @media(prefers-reduced-motion:reduce) {
+                                                                                                                                                                                                                                                                                                                                                        *,*::before,*::after {
+                                                                                                                                                                                                                                                                                                                                                          scroll-behavior: auto!important;
+                                                                                                                                                                                                                                                                                                                                                          animation-duration: .01ms!important}
+                                                                                                                                                                                                                                                                                                                                                        }
+
+.detailGallery {
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+}
+
+.detailGallery img {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  background: #edf3fc;
+  border-radius: var(--radius);
+}
